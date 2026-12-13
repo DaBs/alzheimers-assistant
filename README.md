@@ -37,9 +37,24 @@ Edit `App/Resources/profile.da.json`. No code changes are needed.
 A profile placed in the app's Application Support folder (`Assistent/profile.da.json`)
 overrides the bundled one and is picked up at the next button press.
 
+## Caregiver backend
+
+`backend/` is a small service with a dashboard for reading the timeline of what she asked
+and for editing the profile. See [backend/README.md](backend/README.md).
+
+Sync is off by default. It turns on when a file `Assistent/sync.json` exists in the app's
+Application Support folder:
+
+    {"serverURL": "https://your-server.example", "deviceToken": "the DEVICE_TOKEN"}
+
+Then the app fetches profile changes and uploads the conversation log as text at launch and
+after each exchange. Audio never leaves the device. Without a connection nothing changes for
+her, and the next sync catches up.
+
 ## Layout
 
 - `Packages/AssistantCore` holds all logic with no Apple-only dependencies. Tested on Linux in CI.
+- `backend` holds the caregiver service (Python, FastAPI, SQLite).
 - `App` holds the SwiftUI screen and the device services (Apple speech recognition,
   Apple's on-device language model, the Danish system voice). Each service sits behind a
   protocol so it can be swapped for another model.
@@ -54,6 +69,7 @@ Requires Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 On the device: set the Apple Intelligence language to Danish, and download the enhanced
 Danish voice under Settings > Accessibility > Spoken Content > Voices for better speech.
 
-Core tests:
+Tests:
 
     cd Packages/AssistantCore && swift test
+    cd backend && pytest

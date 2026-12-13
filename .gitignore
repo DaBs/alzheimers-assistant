@@ -5,3 +5,8 @@ xcuserdata/
 DerivedData/
 App/Info.plist
 App/Assistent.entitlements
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+backend/data/

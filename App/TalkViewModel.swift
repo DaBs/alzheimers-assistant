@@ -18,6 +18,8 @@ final class TalkViewModel: ObservableObject {
     private let synthesizer = AppleSpeechSynthesizer()
     private let engine: ConversationEngine
     private var profile: AssistantProfile
+    /// `nil` unless a sync configuration has been placed on the device.
+    private let sync: SyncClient?
 
     init() {
         let profile = ProfileStore.load()
@@ -26,9 +28,14 @@ final class TalkViewModel: ObservableObject {
             profile: profile,
             languageModel: AppleLanguageModel(),
             log: FileConversationLog(url: ProfileStore.logURL))
+        self.sync = ProfileStore.syncConfiguration.map {
+            SyncClient(configuration: $0, profileURL: ProfileStore.overrideURL,
+                       logURL: ProfileStore.logURL, stateURL: ProfileStore.syncStateURL)
+        }
     }
 
     func prepare() async {
+        syncInBackground()
         if await !recognizer.requestPermissions() {
             state = .needsPermission
         }
@@ -68,6 +75,13 @@ final class TalkViewModel: ObservableObject {
         await synthesizer.speak(reply.text, settings: profile.speech)
 
         state = .idle
+        syncInBackground()
+    }
+
+    /// Fetches profile changes and uploads the log. Never blocks or shows anything.
+    private func syncInBackground() {
+        guard let sync else { return }
+        Task.detached(priority: .utility) { await sync.sync() }
     }
 }
 
@@ -81,6 +95,13 @@ enum ProfileStore {
     /// A profile placed here (later: by sync from the dashboard) wins over the bundled one.
     static var overrideURL: URL { supportDirectory.appendingPathComponent("profile.da.json") }
     static var logURL: URL { supportDirectory.appendingPathComponent("samtaler.jsonl") }
+    static var syncStateURL: URL { supportDirectory.appendingPathComponent("sync-state.json") }
+
+    /// Sync is off unless `sync.json` exists: {"serverURL": "https://...", "deviceToken": "..."}
+    static var syncConfiguration: SyncConfiguration? {
+        let url = supportDirectory.appendingPathComponent("sync.json")
+        return try? JSONDecoder().decode(SyncConfiguration.self, from: Data(contentsOf: url))
+    }
 
     static func load() -> AssistantProfile {
         if let profile = try? AssistantProfile.load(from: overrideURL) {

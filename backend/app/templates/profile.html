@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% set page = "profile" %}
+{% block title %}Profile · Assistent{% endblock %}
+{% block main %}
+<h1>Profile</h1>
+{% if saved %}<div class="card ok">Saved. The device picks it up the next time it syncs.</div>{% endif %}
+{% if errors %}<div class="card bad"><b>Not saved.</b>{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+
+<form method="post" action="/profile">
+<div class="card">
+  <h2 style="margin-top:0">What it may do</h2>
+  {% set labels = {
+    "orientation": "Answer day, date, time and today's plan (computed, always correct)",
+    "personalFacts": "Answer questions about her life from the facts below",
+    "conversation": "Small talk and friendly questions back",
+    "memoryHelp": "Gently help her remember using the facts below"} %}
+  {% for name, label in labels.items() %}
+  <label class="check"><input type="checkbox" name="ability_{{ name }}" {{ "checked" if p.abilities[name] }}> {{ label }}</label>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Facts</h2>
+  <p class="muted">The only things it knows about her life. Write them in Danish, as you would say them to her.</p>
+  {% for f in p.facts + [{"topic": "", "text": ""}] * 3 %}
+  <div class="row fact">
+    <input type="text" name="fact_topic" value="{{ f.topic }}" placeholder="Emne" aria-label="Topic">
+    <input type="text" name="fact_text" value="{{ f.text }}" placeholder="Oplysning" aria-label="Fact">
+  </div>
+  {% endfor %}
+  <p class="muted">Empty rows are ignored. Save to get more empty rows.</p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Daily plan</h2>
+  <p class="muted">Tick days to limit an item to those weekdays. No ticks means every day.</p>
+  {% for s in p.dailySchedule + [{"time": "", "text": "", "weekdays": none}] * 2 %}
+  {% set i = loop.index0 %}
+  <div class="row sched">
+    <input type="time" name="schedule_time" value="{{ s.time }}" aria-label="Time">
+    <input type="text" name="schedule_text" value="{{ s.text }}" placeholder="Hvad sker der" aria-label="What happens">
+    <div class="days">{% for d in weekdays %}<label><input type="checkbox" name="schedule_days_{{ i }}" value="{{ loop.index }}" {{ "checked" if s.weekdays and loop.index in s.weekdays }}> {{ d }}</label>{% endfor %}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Names and tone</h2>
+  <label for="assistantName">The assistant's name</label>
+  <input type="text" id="assistantName" name="assistantName" value="{{ p.assistantName }}">
+  <label for="userName">What it calls her</label>
+  <input type="text" id="userName" name="userName" value="{{ p.userName }}">
+  <label for="caregiverName">Who it refers her to when it cannot help</label>
+  <input type="text" id="caregiverName" name="caregiverName" value="{{ p.caregiverName }}">
+  <label for="persona">Tone of voice (Danish)</label>
+  <textarea id="persona" name="persona">{{ p.persona }}</textarea>
+  <label for="speech_rate">Speaking speed (1.0 is normal, lower is slower)</label>
+  <input type="number" id="speech_rate" name="speech_rate" min="0.3" max="1.5" step="0.05" value="{{ p.speech.rate }}">
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Fixed sentences (Danish)</h2>
+  <label for="didNotHear">When it did not hear her</label>
+  <input type="text" id="didNotHear" name="phrase_didNotHear" value="{{ p.phrases.didNotHear }}">
+  <label for="doNotKnow">When it does not know the answer</label>
+  <input type="text" id="doNotKnow" name="phrase_doNotKnow" value="{{ p.phrases.doNotKnow }}">
+  <label for="nothingPlanned">When nothing is planned today</label>
+  <input type="text" id="nothingPlanned" name="phrase_nothingPlanned" value="{{ p.phrases.nothingPlanned }}">
+</div>
+
+<button>Save profile</button>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set page = "timeline" %}
+{% block title %}Timeline · Assistent{% endblock %}
+{% block main %}
+<h1>Last {{ days }} days</h1>
+<div class="stats">
+  <div class="card"><b>{{ total }}</b>exchanges</div>
+  <div class="card"><b>{{ unanswered }}</b>questions it could not answer</div>
+  <div class="card"><b>{{ last_seen or "Never" }}</b>device last synced
+    {% if last_seen and device_version != version %}<div class="muted">It has not fetched your latest profile yet.</div>{% endif %}
+  </div>
+</div>
+<p class="muted">Show
+  {% for n in [1, 7, 30] %}<a href="/?days={{ n }}">{{ n }} day{{ "s" if n > 1 }}</a>{{ " · " if not loop.last }}{% endfor %}.
+  Questions it could not answer are good candidates for new facts on the <a href="/profile">profile</a>.
+</p>
+
+{% for day, entries in by_day.items() %}
+<h2>{{ day }}</h2>
+<div class="card">
+  {% for e in entries %}
+  <div class="entry {{ 'missed' if e.missed }}">
+    <span class="muted">{{ e.time }}</span>
+    <span class="heard">{{ e.heard or "(nothing heard)" }}</span>
+    <span class="tag">{{ e.source }}</span>
+    <span class="said">{{ e.said }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">Nothing has been synced in this period.</div>
+{% endfor %}
+
+<form method="post" action="/log/delete" onsubmit="return confirm('Delete every stored conversation?')">
+  <p class="muted">Conversations are kept for {{ retention_days }} days, as text only.
+  <button class="quiet">Delete all conversations now</button></p>
+</form>
+{% endblock %}

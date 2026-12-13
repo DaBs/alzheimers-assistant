@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Assistent{% endblock %}</title>
+<style>
+  :root { --ink:#22232a; --muted:#6b6d76; --line:#e3dfd6; --paper:#faf6ee; --card:#fff; --green:#1a7359; --red:#b23a2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  header div, main { max-width:880px; margin:0 auto; padding:16px 20px; }
+  header div { display:flex; gap:24px; align-items:baseline; }
+  header strong { font-size:18px; }
+  a { color:var(--green); }
+  nav a { margin-right:16px; text-decoration:none; font-weight:600; }
+  nav a.here { color:var(--ink); border-bottom:2px solid var(--green); }
+  h1 { font-size:24px; margin:8px 0 16px; } h2 { font-size:18px; margin:28px 0 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; }
+  .stats .card { flex:1 1 180px; margin:0; } .stats b { display:block; font-size:24px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .entry { display:grid; grid-template-columns:56px 1fr auto; gap:4px 12px; padding:10px 0; border-top:1px solid var(--line); }
+  .entry:first-child { border-top:0; }
+  .entry .said { grid-column:2; color:var(--muted); }
+  .tag { font-size:12px; padding:2px 8px; border-radius:99px; background:#eef3f0; color:var(--green); height:fit-content; }
+  .missed .tag { background:#fbe9e6; color:var(--red); } .missed .heard { font-weight:600; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=text], input[type=time], input[type=number], textarea { width:100%; padding:8px 10px; border:1px solid #cfcabd; border-radius:6px; font:inherit; background:#fff; }
+  textarea { min-height:72px; }
+  .row { display:grid; gap:8px; margin-bottom:8px; } .fact { grid-template-columns:1fr 2fr; } .sched { grid-template-columns:110px 1fr; }
+  .days { grid-column:1 / -1; font-size:13px; color:var(--muted); } .days label, .check { display:inline; font-weight:400; margin:0 10px 0 0; }
+  .check { display:block; margin:6px 0; }
+  button { font:inherit; font-weight:600; padding:10px 18px; border-radius:8px; border:0; background:var(--green); color:#fff; cursor:pointer; }
+  button.quiet { background:none; color:var(--red); border:1px solid var(--red); padding:6px 12px; font-weight:400; }
+  .ok { background:#e6f3ee; border-color:#b9dccd; } .bad { background:#fbe9e6; border-color:#eab9b2; }
+</style>
+</head>
+<body>
+<header><div>
+  <strong>Assistent</strong>
+  <nav>
+    <a href="/" class="{{ 'here' if page == 'timeline' }}">Timeline</a>
+    <a href="/profile" class="{{ 'here' if page == 'profile' }}">Profile</a>
+  </nav>
+</div></header>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>
