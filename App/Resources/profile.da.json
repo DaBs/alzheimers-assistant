@@ -1,0 +1,31 @@
+{
+  "assistantName": "Ida",
+  "userName": "Mor",
+  "caregiverName": "David",
+  "timeZone": "Europe/Copenhagen",
+  "abilities": {
+    "orientation": true,
+    "personalFacts": true,
+    "conversation": false,
+    "memoryHelp": false
+  },
+  "persona": "Varm, tålmodig og rolig. Tal som en god veninde, ikke som en maskine.",
+  "facts": [
+    { "topic": "Eksempel", "text": "Erstat disse linjer med rigtige oplysninger. Din søn hedder David." },
+    { "topic": "Eksempel på hjem", "text": "Dine briller ligger som regel på bordet ved lænestolen." }
+  ],
+  "dailySchedule": [
+    { "time": "08:00", "text": "Morgenmad" },
+    { "time": "12:00", "text": "Frokost" },
+    { "time": "18:00", "text": "Aftensmad" }
+  ],
+  "phrases": {
+    "didNotHear": "Jeg hørte dig ikke helt. Prøv at sige det igen.",
+    "doNotKnow": "Det ved jeg desværre ikke. David kan hjælpe dig med det.",
+    "nothingPlanned": "Der er ikke noget planlagt i dag. Du kan bare slappe af."
+  },
+  "speech": {
+    "rate": 0.85,
+    "voiceIdentifier": null
+  }
+}

@@ -1,0 +1,41 @@
+# Generates Assistent.xcodeproj. Run `xcodegen` in this folder (brew install xcodegen).
+name: Assistent
+options:
+  bundleIdPrefix: dk.example
+  developmentLanguage: da
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+packages:
+  AssistantCore:
+    path: Packages/AssistantCore
+targets:
+  Assistent:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - App
+    dependencies:
+      - package: AssistantCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Assistent
+        CFBundleDevelopmentRegion: da
+        CFBundleLocalizations: [da]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSMicrophoneUsageDescription: Mikrofonen bruges, så du kan tale med din hjælper.
+        NSSpeechRecognitionUsageDescription: Talegenkendelse bruges til at forstå, hvad du siger. Lyden bliver på denne enhed.
+    entitlements:
+      path: App/Assistent.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.device.audio-input: true
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
